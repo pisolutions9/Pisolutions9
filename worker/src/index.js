@@ -57,12 +57,12 @@ function requiresShoppingEvidence(text=''){
 function requiresVerifiedShopping(text=''){
   const value=String(text);
   if(!requiresShoppingEvidence(value))return false;
-  // A search-result URL or an organic snippet cannot establish current stock,
-  // seller, price, or a direct product listing for a requested purchase.
-  const availability=/\b(?:in stock|available to buy|actually available|availability)\b/i.test(value);
-  const price=/\b(?:current price|price|under\s*\$?\d+)\b/i.test(value);
-  const listing=/\b(?:seller|direct (?:product )?link|product link)\b/i.test(value);
-  return availability&&price&&listing;
+  // A request for a search page is explicitly browsing, even if its query
+  // mentions prices or stock. Product facts require verified listing data.
+  if(/\b(?:search|results?)\s+(?:link|page|url)\b|\blink\s+to\s+(?:a\s+|the\s+)?search\b/i.test(value))return false;
+  const liveClaim=/\b(?:in[- ]stock|availab(?:le|ility)|right\s+now|rn|currently|current\s+price|today'?s\s+price)\b/i.test(value);
+  const listingFact=/\b(?:sellers?|current\s+price|price|(?:direct|exact|product)\s+(?:product\s+)?(?:link|url)|listing)\b/i.test(value);
+  return liveClaim&&listingFact;
 }
 function requiresLiveEvidence(text=''){
   const value=String(text);
