@@ -347,6 +347,23 @@ try {
     }
   }
 
+  const listingUrlRequest='Find me two routers on Amazon and give me the listing URL for each';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const listingResponse=await ask(listingUrlRequest,env);
+    const listing=await listingResponse.json();
+    assert.equal(listingResponse.status,503);
+    assert.equal(listing.ok,false);
+    assert.equal(listing.error,'verified_shopping_unavailable');
+    assert.equal(listing.truth,'unknown');
+    assert.ok(!listing.sources?.length);
+  }
+  const buyTodaySellerResponse=await ask('Find me two wifi routers under $120 that I can buy today from a real seller, with seller names');
+  const buyTodaySeller=await buyTodaySellerResponse.json();
+  assert.equal(buyTodaySellerResponse.status,503);
+  assert.equal(buyTodaySeller.ok,false);
+  assert.equal(buyTodaySeller.error,'verified_shopping_unavailable');
+  assert.equal(buyTodaySeller.truth,'unknown');
+
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
   globalThis.fetch = originalFetch;
