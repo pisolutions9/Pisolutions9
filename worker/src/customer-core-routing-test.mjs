@@ -57,9 +57,10 @@ assert.match(teluguCash.body.answer,/Cash remaining after month 4: \$540,000/);
 assert.match(teluguCash.body.answer,/Month 3: revenue \$120,000 - expenses \$180,000/);
 
 const typoShopping=await ask('find 2 lapops under 700 available to buy online rn seller price link');
-assert.equal(typoShopping.status,200);
-assert.equal(typoShopping.body.source,'pi-shopping-search-link');
-assert.equal(typoShopping.body.truth,'retailer-search-link');
-assert.match(typoShopping.body.answer,/not independently verified/i);
+assert.equal(typoShopping.status,503);
+assert.equal(typoShopping.body.ok,false);
+assert.equal(typoShopping.body.error,'verified_shopping_unavailable');
+assert.equal(typoShopping.body.truth,'unknown');
+assert.match(typoShopping.body.answer,/cannot verify current item availability/i);
 
 console.log('customer core routing regression: ok');
