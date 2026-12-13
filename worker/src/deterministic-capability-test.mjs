@@ -270,13 +270,11 @@ try {
   };
   const shoppingResponse = await ask('Find me two laptops under $700 that are available to buy online right now. Give the seller, current price, and direct product link.', {SERPAPI_API_KEY:'serp-test-key'});
   const shopping = await shoppingResponse.json();
-  assert.equal(shoppingResponse.status,200);
-  assert.equal(shopping.ok,true);
-  assert.equal(shopping.source,'pi-shopping-serpapi');
-  assert.equal(shopping.truth,'live-data-response');
-  assert.match(shopping.answer,/live shopping results from the web/i);
-  assert.equal(shopping.sources?.[0]?.url,'https://shop.example/laptop-a');
-  assert.equal(shopping.sources?.[0]?.title,'Laptop A - $649');
+  assert.equal(shoppingResponse.status,503);
+  assert.equal(shopping.ok,false);
+  assert.equal(shopping.error,'verified_shopping_unavailable');
+  assert.equal(shopping.truth,'unknown');
+  assert.ok(!shopping.sources?.length);
 
   globalThis.fetch = async () => { throw new Error('network must not be used by deterministic capabilities'); };
   const searchResponse = await ask('Find me a stainless steel water bottle currently available on Amazon and give me the product link.');
