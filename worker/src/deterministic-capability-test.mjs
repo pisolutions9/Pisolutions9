@@ -332,6 +332,21 @@ try {
   assert.equal(directAndSearchResponse.status,503);
   assert.equal(directAndSearch.error,'verified_shopping_unavailable');
 
+  for(const message of [
+    'Find me the direct links to two wifi routers on Amazon under $120',
+    'Find me the exact URLs for two routers on Walmart'
+  ]){
+    for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+      const pluralResponse=await ask(message,env);
+      const plural=await pluralResponse.json();
+      assert.equal(pluralResponse.status,503);
+      assert.equal(plural.ok,false);
+      assert.equal(plural.error,'verified_shopping_unavailable');
+      assert.equal(plural.truth,'unknown');
+      assert.ok(!plural.sources?.length);
+    }
+  }
+
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
   globalThis.fetch = originalFetch;
