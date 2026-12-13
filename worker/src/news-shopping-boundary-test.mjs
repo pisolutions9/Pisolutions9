@@ -56,6 +56,18 @@ try {
   assert.equal(search.status, 200);
   assert.equal(search.body.truth, 'retailer-search-link');
   assert.match(search.body.sources[0].url, /^https:\/\/www\.amazon\.com\/s\?/);
+  const brandedSearch=await ask('Search Best Buy for TP-Link Archer AX10 router');
+  assert.equal(brandedSearch.status,200);
+  assert.equal(brandedSearch.body.truth,'retailer-search-link');
+  const brandedUrl=new URL(brandedSearch.body.sources[0].url);
+  assert.equal(brandedUrl.hostname,'www.bestbuy.com');
+  assert.equal(brandedUrl.searchParams.get('st'),'TP-Link Archer AX10 router');
+
+  const secondBrand=await ask('Search Amazon for D-Link router');
+  assert.equal(secondBrand.status,200);
+  assert.equal(secondBrand.body.truth,'retailer-search-link');
+  assert.equal(new URL(secondBrand.body.sources[0].url).searchParams.get('k'),'D-Link router');
+
   console.log('PI news and shopping customer boundaries passed');
 } finally {
   globalThis.fetch = originalFetch;
