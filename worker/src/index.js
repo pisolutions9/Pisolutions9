@@ -61,7 +61,7 @@ function requiresVerifiedShopping(text=''){
   // mentions prices or stock. Product facts require verified listing data.
   const demandsVerification=/\b(?:(?:direct|exact|product)\s+(?:product\s+)?(?:link|url)s?|verif(?:y|ied)|confirm(?:ed)?|actually)\b/i.test(value);
   if(!demandsVerification&&/\b(?:search|results?)\s+(?:link|page|url)\b|\blink\s+to\s+(?:a\s+|the\s+)?search\b/i.test(value))return false;
-  const liveClaim=/\b(?:in[- ]stock|availab(?:le|ility)|right\s+now|rn|currently|current\s+price|today'?s\s+price)\b/i.test(value);
+  const liveClaim=/\b(?:in[- ]stock|availab(?:le|ility)|right\s+now|rn|currently|buy\s+today|purchase\s+today|current\s+price|today'?s\s+price)\b/i.test(value);
   const listingFact=/\b(?:sellers?|current\s+price|price|(?:direct|exact|product)\s+(?:product\s+)?(?:link|url)|listing)\b/i.test(value);
   return liveClaim&&listingFact;
 }
