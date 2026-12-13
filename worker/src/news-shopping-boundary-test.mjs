@@ -46,6 +46,12 @@ try {
   assert.match(shopping.body.answer, /cannot verify current item availability/i);
   assert.ok(!shopping.body.sources?.length);
 
+  const named = await ask('Is TP-Link Archer AX10 in stock at Best Buy right now? Give me the price.', { OPENAI_API_KEY: 'offline-fixture' });
+  assert.equal(named.status, 503);
+  assert.equal(named.body.error, 'verified_shopping_unavailable');
+  assert.equal(named.body.truth, 'unknown');
+  assert.ok(!named.body.sources?.length);
+
   const search = await ask('Find me a wifi router on Amazon and give me a search link.');
   assert.equal(search.status, 200);
   assert.equal(search.body.truth, 'retailer-search-link');
