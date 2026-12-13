@@ -270,22 +270,99 @@ try {
   };
   const shoppingResponse = await ask('Find me two laptops under $700 that are available to buy online right now. Give the seller, current price, and direct product link.', {SERPAPI_API_KEY:'serp-test-key'});
   const shopping = await shoppingResponse.json();
-  assert.equal(shoppingResponse.status,200);
-  assert.equal(shopping.ok,true);
-  assert.equal(shopping.source,'pi-shopping-serpapi');
-  assert.equal(shopping.truth,'live-data-response');
-  assert.match(shopping.answer,/live shopping results from the web/i);
-  assert.equal(shopping.sources?.[0]?.url,'https://shop.example/laptop-a');
-  assert.equal(shopping.sources?.[0]?.title,'Laptop A - $649');
+  assert.equal(shoppingResponse.status,503);
+  assert.equal(shopping.ok,false);
+  assert.equal(shopping.error,'verified_shopping_unavailable');
+  assert.equal(shopping.truth,'unknown');
+  assert.ok(!shopping.sources?.length);
 
   globalThis.fetch = async () => { throw new Error('network must not be used by deterministic capabilities'); };
   const searchResponse = await ask('Find me a stainless steel water bottle currently available on Amazon and give me the product link.');
   const search = await searchResponse.json();
-  assert.equal(searchResponse.status,200);
-  assert.equal(search.source,'pi-shopping-search-link');
-  assert.equal(search.truth,'retailer-search-link');
-  assert.equal(search.sources?.[0]?.url,'https://www.amazon.com/s?k=stainless%20steel%20water%20bottle');
-  assert.match(search.answer,/availability and price are not independently verified/i);
+  assert.equal(searchResponse.status,503);
+  assert.equal(search.ok,false);
+  assert.equal(search.error,'verified_shopping_unavailable');
+  assert.equal(search.truth,'unknown');
+
+  const searchOnlyResponse = await ask('Find me an Amazon search link for a stainless steel water bottle.');
+  const searchOnly = await searchOnlyResponse.json();
+  assert.equal(searchOnlyResponse.status,200);
+  assert.equal(searchOnly.truth,'retailer-search-link');
+  assert.match(searchOnly.sources?.[0]?.url||'',/^https:\/\/www\.amazon\.com\/s\?k=/);
+
+  const mixedRequest='find two wifi routers under $120 actually in stock online now. I need the seller, current price and a direct product link, and also give me a search link in case';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const mixedResponse=await ask(mixedRequest,env);
+    const mixed=await mixedResponse.json();
+    assert.equal(mixedResponse.status,503);
+    assert.equal(mixed.ok,false);
+    assert.equal(mixed.error,'verified_shopping_unavailable');
+    assert.equal(mixed.truth,'unknown');
+    assert.ok(!mixed.sources?.length);
+  }
+  const stockSearchResponse=await ask('Give me an Amazon search link for in stock wifi routers under $120 with price and seller');
+  const stockSearch=await stockSearchResponse.json();
+  assert.equal(stockSearchResponse.status,200);
+  assert.equal(stockSearch.truth,'retailer-search-link');
+  assert.match(stockSearch.sources?.[0]?.url||'',/^https:\/\/www\.amazon\.com\/s\?k=/);
+
+  const buyTodayRequest='find two wifi routers under $120 that I can buy today from a real seller with a direct URL';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const buyTodayResponse=await ask(buyTodayRequest,env);
+    const buyToday=await buyTodayResponse.json();
+    assert.equal(buyTodayResponse.status,503);
+    assert.equal(buyToday.ok,false);
+    assert.equal(buyToday.error,'verified_shopping_unavailable');
+    assert.equal(buyToday.truth,'unknown');
+    assert.ok(!buyToday.sources?.length);
+  }
+
+  const directProductRequest='Find me a router on Amazon and give me a direct product link';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const directProductResponse=await ask(directProductRequest,env);
+    const directProduct=await directProductResponse.json();
+    assert.equal(directProductResponse.status,503);
+    assert.equal(directProduct.ok,false);
+    assert.equal(directProduct.error,'verified_shopping_unavailable');
+    assert.equal(directProduct.truth,'unknown');
+    assert.ok(!directProduct.sources?.length);
+  }
+  const directAndSearchResponse=await ask('Find me a router on Amazon with a direct product link and also give me a search link');
+  const directAndSearch=await directAndSearchResponse.json();
+  assert.equal(directAndSearchResponse.status,503);
+  assert.equal(directAndSearch.error,'verified_shopping_unavailable');
+
+  for(const message of [
+    'Find me the direct links to two wifi routers on Amazon under $120',
+    'Find me the exact URLs for two routers on Walmart'
+  ]){
+    for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+      const pluralResponse=await ask(message,env);
+      const plural=await pluralResponse.json();
+      assert.equal(pluralResponse.status,503);
+      assert.equal(plural.ok,false);
+      assert.equal(plural.error,'verified_shopping_unavailable');
+      assert.equal(plural.truth,'unknown');
+      assert.ok(!plural.sources?.length);
+    }
+  }
+
+  const listingUrlRequest='Find me two routers on Amazon and give me the listing URL for each';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const listingResponse=await ask(listingUrlRequest,env);
+    const listing=await listingResponse.json();
+    assert.equal(listingResponse.status,503);
+    assert.equal(listing.ok,false);
+    assert.equal(listing.error,'verified_shopping_unavailable');
+    assert.equal(listing.truth,'unknown');
+    assert.ok(!listing.sources?.length);
+  }
+  const buyTodaySellerResponse=await ask('Find me two wifi routers under $120 that I can buy today from a real seller, with seller names');
+  const buyTodaySeller=await buyTodaySellerResponse.json();
+  assert.equal(buyTodaySellerResponse.status,503);
+  assert.equal(buyTodaySeller.ok,false);
+  assert.equal(buyTodaySeller.error,'verified_shopping_unavailable');
+  assert.equal(buyTodaySeller.truth,'unknown');
 
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
