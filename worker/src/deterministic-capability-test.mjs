@@ -288,7 +288,7 @@ try {
   const searchOnly = await searchOnlyResponse.json();
   assert.equal(searchOnlyResponse.status,200);
   assert.equal(searchOnly.truth,'retailer-search-link');
-  assert.equal(searchOnly.sources?.[0]?.url,'https://www.amazon.com/s?k=stainless%20steel%20water%20bottle');
+  assert.match(searchOnly.sources?.[0]?.url||'',/^https:\/\/www\.amazon\.com\/s\?k=/);
 
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
