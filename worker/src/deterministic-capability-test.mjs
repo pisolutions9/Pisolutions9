@@ -290,6 +290,22 @@ try {
   assert.equal(searchOnly.truth,'retailer-search-link');
   assert.match(searchOnly.sources?.[0]?.url||'',/^https:\/\/www\.amazon\.com\/s\?k=/);
 
+  const mixedRequest='find two wifi routers under $120 actually in stock online now. I need the seller, current price and a direct product link, and also give me a search link in case';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const mixedResponse=await ask(mixedRequest,env);
+    const mixed=await mixedResponse.json();
+    assert.equal(mixedResponse.status,503);
+    assert.equal(mixed.ok,false);
+    assert.equal(mixed.error,'verified_shopping_unavailable');
+    assert.equal(mixed.truth,'unknown');
+    assert.ok(!mixed.sources?.length);
+  }
+  const stockSearchResponse=await ask('Give me an Amazon search link for in stock wifi routers under $120 with price and seller');
+  const stockSearch=await stockSearchResponse.json();
+  assert.equal(stockSearchResponse.status,200);
+  assert.equal(stockSearch.truth,'retailer-search-link');
+  assert.match(stockSearch.sources?.[0]?.url||'',/^https:\/\/www\.amazon\.com\/s\?k=/);
+
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
   globalThis.fetch = originalFetch;
