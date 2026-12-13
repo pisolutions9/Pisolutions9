@@ -306,6 +306,17 @@ try {
   assert.equal(stockSearch.truth,'retailer-search-link');
   assert.match(stockSearch.sources?.[0]?.url||'',/^https:\/\/www\.amazon\.com\/s\?k=/);
 
+  const buyTodayRequest='find two wifi routers under $120 that I can buy today from a real seller with a direct URL';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const buyTodayResponse=await ask(buyTodayRequest,env);
+    const buyToday=await buyTodayResponse.json();
+    assert.equal(buyTodayResponse.status,503);
+    assert.equal(buyToday.ok,false);
+    assert.equal(buyToday.error,'verified_shopping_unavailable');
+    assert.equal(buyToday.truth,'unknown');
+    assert.ok(!buyToday.sources?.length);
+  }
+
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
   globalThis.fetch = originalFetch;
