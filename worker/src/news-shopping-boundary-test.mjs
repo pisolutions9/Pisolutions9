@@ -46,7 +46,7 @@ try {
   assert.match(shopping.body.answer, /cannot verify current item availability/i);
   assert.ok(!shopping.body.sources?.length);
 
-  const search = await ask('Give me an Amazon search link for a wifi router.');
+  const search = await ask('Find me a wifi router on Amazon and give me a search link.');
   assert.equal(search.status, 200);
   assert.equal(search.body.truth, 'retailer-search-link');
   assert.match(search.body.sources[0].url, /^https:\/\/www\.amazon\.com\/s\?/);
