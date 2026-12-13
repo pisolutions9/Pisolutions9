@@ -39,11 +39,17 @@ try {
   assert.equal(sourced.body.sources.length, 3);
 
   const shopping = await ask('find two wifi routers under $120 actually in stock online now. seller, current price, direct link. if you cannot verify, say so.');
-  assert.equal(shopping.status, 200);
-  assert.equal(shopping.body.truth, 'retailer-search-link');
-  assert.match(shopping.body.answer, /not independently verified/i);
-  assert.doesNotMatch(shopping.body.answer, /\$\d|in stock at/i);
-  assert.ok(shopping.body.sources.every(source => /^https:\/\//.test(source.url)));
+  assert.equal(shopping.status, 503);
+  assert.equal(shopping.body.ok, false);
+  assert.equal(shopping.body.truth, 'unknown');
+  assert.equal(shopping.body.error, 'verified_shopping_unavailable');
+  assert.match(shopping.body.answer, /cannot verify current item availability/i);
+  assert.ok(!shopping.body.sources?.length);
+
+  const search = await ask('Give me an Amazon search link for a wifi router.');
+  assert.equal(search.status, 200);
+  assert.equal(search.body.truth, 'retailer-search-link');
+  assert.match(search.body.sources[0].url, /^https:\/\/www\.amazon\.com\/s\?/);
   console.log('PI news and shopping customer boundaries passed');
 } finally {
   globalThis.fetch = originalFetch;
