@@ -317,6 +317,21 @@ try {
     assert.ok(!buyToday.sources?.length);
   }
 
+  const directProductRequest='Find me a router on Amazon and give me a direct product link';
+  for(const env of [{}, {SERPAPI_API_KEY:'offline-fixture'}]){
+    const directProductResponse=await ask(directProductRequest,env);
+    const directProduct=await directProductResponse.json();
+    assert.equal(directProductResponse.status,503);
+    assert.equal(directProduct.ok,false);
+    assert.equal(directProduct.error,'verified_shopping_unavailable');
+    assert.equal(directProduct.truth,'unknown');
+    assert.ok(!directProduct.sources?.length);
+  }
+  const directAndSearchResponse=await ask('Find me a router on Amazon with a direct product link and also give me a search link');
+  const directAndSearch=await directAndSearchResponse.json();
+  assert.equal(directAndSearchResponse.status,503);
+  assert.equal(directAndSearch.error,'verified_shopping_unavailable');
+
   console.log('PI provider-independent deterministic capability tests passed');
 } finally {
   globalThis.fetch = originalFetch;
