@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { proposeEngineeringRepair } from './engineering-repair.mjs';
+const source="import fs from 'node:fs';\nassert.equal(history.daily.at(-1).snapshotPartialDay,true,'current_snapshot_must_be_marked_partial');";
+const history={daily:[{date:'2026-12-13'}],backfill:{autoUpdate:{finalizedThrough:'2026-12-13'}}};
+const input={failure:'current_snapshot_must_be_marked_partial',path:'pi/owner-dashboard-test.mjs',source,history};
+const result=proposeEngineeringRepair(input);
+assert.equal(result.status,'candidate');
+assert.match(result.source,/verifyLatestSnapshot\(history\)/);
+assert.notEqual(result.beforeSha256,result.afterSha256);
+assert.equal(result.productionAuthorized,false);
+assert.equal(result.verification,'independent_ci_required');
+assert.equal(proposeEngineeringRepair({...input,path:'worker/src/index.mjs'}).status,'unsupported');
+assert.equal(proposeEngineeringRepair({...input,failure:'unknown'}).status,'unsupported');
+assert.equal(proposeEngineeringRepair({...input,source:result.source}).status,'blocked');
+assert.equal(proposeEngineeringRepair({...input,source:source+'\n'+source}).status,'blocked');
+assert.equal(proposeEngineeringRepair({...input,history:{daily:[]}}).status,'blocked');
+assert.equal(proposeEngineeringRepair({...input,history:{...history,daily:[{date:'2026-12-14',snapshotPartialDay:true}]}}).status,'blocked');
+console.log('Bounded engineering repair candidate generator: 11 assertions passed');
