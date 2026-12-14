@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { verifyLatestSnapshot } from './owner-history-contract.mjs';
+import './owner-history-contract-test.mjs';
+import './engineering-repair-test.mjs';
+import './engineering-recovery-runner-test.mjs';
 
 const html=fs.readFileSync('owner-dashboard.html','utf8');
 const js=fs.readFileSync('owner-dashboard.js','utf8');
@@ -52,6 +56,6 @@ assert.equal(history.backfill?.unavailableFields?.additions,null,'unknown_additi
 assert.equal(history.backfill?.unavailableFields?.deletions,null,'unknown_deletions_must_not_be_faked');
 assert.equal(history.backfill?.unavailableFields?.filesChanged,null,'unknown_files_changed_must_not_be_faked');
 assert.ok(history.daily.every((row)=>Object.hasOwn(row,'additions') && Object.hasOwn(row,'deletions') && Object.hasOwn(row,'filesChanged')),'daily_code_volume_unknowns_must_be_explicit');
-assert.equal(history.daily.at(-1).snapshotPartialDay,true,'current_snapshot_must_be_marked_partial');
+verifyLatestSnapshot(history);
 
 console.log('PI owner privacy and Day 1 history contract tests passed.');
