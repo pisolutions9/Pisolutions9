@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { runEngineeringRecovery } from './engineering-recovery-runner.mjs';
+const input={failure:'current_snapshot_must_be_marked_partial',path:'pi/owner-dashboard-test.mjs',source:"import fs from 'node:fs';\nassert.equal(history.daily.at(-1).snapshotPartialDay,true,'current_snapshot_must_be_marked_partial');",history:{daily:[{date:'2026-12-13'}],backfill:{autoUpdate:{finalizedThrough:'2026-12-13'}}}};
+const result=await runEngineeringRecovery(input);
+assert.equal(result.status,'candidate_pending_ci');
+assert.equal(result.candidate.status,'candidate');
+assert.equal(result.productionAuthorized,false);
+assert.equal((await runEngineeringRecovery({...input,failure:'credentials_required'})).status,'blocked');
+assert.equal((await runEngineeringRecovery({...input,path:'worker/src/index.mjs'})).status,'blocked');
+console.log('Isolated PI engineering recovery adapter passed');

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { verifyLatestSnapshot } from './owner-history-contract.mjs';
 import './owner-history-contract-test.mjs';
 import './engineering-repair-test.mjs';
+import './engineering-recovery-runner-test.mjs';
 
 const html=fs.readFileSync('owner-dashboard.html','utf8');
 const js=fs.readFileSync('owner-dashboard.js','utf8');
